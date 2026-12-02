@@ -72,5 +72,6 @@ This fork is a Python library and toolset for Ninebot/Xiaomi scooter communicati
 - Record scooter model, firmware version, transport backend, and exact command for any real-device result. Treat unsupported models and unknown firmware layouts as unknown, not as compatible by inference.
 
 ## Upstream/dependency scope
+Verified GitHub fork metadata: parent/source repository is `etransport/py9b`.
 
 Apply section 6 to each fork parent, copied implementation, vendor tree, submodule, patch series, and material dependency actually used here. Identify the real source and exact revision before recording it.
