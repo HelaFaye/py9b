@@ -1,71 +1,67 @@
 # AGENTS.md
 
-These are the shared working rules for this repository. Read the nearest applicable AGENTS.md files: nested files add or specialize rules for their subtree. Follow the repository's CONTRIBUTING/build/security documentation as well; do not assume this file replaces it.
+These shared rules apply throughout this repository. More-specific nested AGENTS.md files add or specialize rules for their subtree. Follow the repository's CONTRIBUTING, security, build, and test documentation too.
 
-## 1. Establish the real state before changing anything
+## 1. Understand the actual repository state
+- Read this file, README, relevant architecture/design docs, contribution/build/test instructions, and the source involved. Trace call paths, data flow, ownership, and external contracts before editing.
+- Inspect active branch, tracking/upstream refs, recent commits, status, staged/unstaged diffs, untracked/generated files, remotes, and submodules. Do not assume the default branch is active.
+- Preserve user/other contributors' work. Never reset, clean, force-checkout, force-push, or overwrite changes for convenience. Fetching is not permission to merge or rebase.
+- Verify actual source revisions, dependency pins, target architecture, board/device/game revision, and runtime configuration. Treat old notes, names, summaries, and third-party claims as leads, not proof.
 
-- Read this file, the README, the relevant architecture/design docs, contribution instructions, build/test instructions, and the source paths involved. Trace the real call path, data flow, ownership boundaries, and externally visible contracts before proposing a change.
-- Inspect the current branch, upstream/tracking refs, recent commits, worktree status, staged and unstaged diffs, untracked files, relevant ignored/generated files, remotes, and submodules. Do not assume the default branch is the active development branch.
-- Preserve existing user work. Never use reset, clean, forced checkout, force-push, or overwrites to make the worktree convenient. Do not silently stash, discard, or rewrite someone else's changes. Fetching references is not permission to merge or rebase them.
-- Confirm which source tree, dependency version, generated artifact, board revision, game/ROM revision, or runtime configuration is actually in use. Old notes, filenames, branch names, chat summaries, and third-party claims are leads to verify, not ground truth.
+## 2. Make small, evidence-led changes
+- Prefer the smallest fix for a demonstrated problem. Follow existing architecture, APIs, naming, formatting, resource, timing, and compatibility constraints; avoid speculative abstractions and unrelated cleanup.
+- Do not invent measurements, pinouts, register meanings, protocol behavior, supported versions, or performance results. Label facts, measurements, derived values, estimates, hypotheses, and plans distinctly.
+- Before changing APIs, wire/file formats, binary layouts, persistent data, or cross-repository contracts, identify consumers and compatibility/migration consequences.
+- Add focused regression coverage for confirmed bugs. Keep unrelated refactors separate.
 
-## 2. Make evidence-led, reviewable changes
+## 3. Plans, progress, and handoffs
+- For substantial work, read the existing plan, progress/status log, decisions, and handoff first. Continue the existing record; do not create competing documents.
+- Update plans when scope, priority, dependencies, or sequence change. Update progress as evidence arrives. At the end of each work session/turn that advances the project, update the relevant progress and handoff.
+- Record date, changes/rationale, exact files/commits, commands and CI run links, observed results, unresolved questions, and what remains unverified.
+- A handoff must work without chat history: branch/ref and commit, worktree caveats, authoritative docs, verified facts, failed/blocked checks, artifacts/logs, risks, and ordered next steps.
+- Do not create tracking docs for trivial edits. Keep README, roadmap, issues, plan, progress, and handoff status consistent.
 
-- Prefer the smallest change that solves the demonstrated problem. Follow existing architecture, APIs, naming, formatting, memory, timing, and compatibility constraints; avoid speculative abstractions or unrelated cleanup.
-- Do not invent facts, measurements, pinouts, register meanings, protocol behavior, version support, or performance results. Check the source where possible. Distinguish source-backed facts, direct measurements, derived calculations, estimates, hypotheses, and plans.
-- Preserve existing behavior unless a deliberate compatibility change is required. For changes to file formats, wire protocols, APIs, binary layouts, persistent data, or cross-repository contracts, identify consumers and migration/compatibility consequences first.
-- Add focused regression coverage for confirmed bugs. Keep unrelated refactors separate so failures and review scope remain understandable.
+## 4. Verify the actual target
+- Identify target architecture, OS, toolchain, SDK/framework, board/device revision, runtime, and configuration. Run narrow tests first, then broader affected build/integration checks.
+- Inspect output and exit status. Run applicable format, lint, static analysis, sanitizer, unit/integration, packaging, generated-file, and diff/whitespace checks.
+- Use the most accurate emulator for the actual target/peripherals; prioritize fidelity over raw speed, then optimize runtime. Prefer running the real target firmware/software image over host-only approximations when supported.
+- For ESP32 firmware, use qemu_esp32 for ESP32-S3/C5 checks when its SoC/board/peripheral models cover the path. Preserve chip differences; one variant's model does not prove another.
+- For GBA behavior, use mGBA or another validated GBA emulator. For other non-x86 targets, select an emulator that models that actual architecture/peripherals.
+- A host build, x86 CI, mock, simulator, emulator, static analysis, or ERC/DRC pass proves only what that method covers. Use physical hardware for electrical, analog, RF, thermal, acoustic, mechanical, sensor, or timing claims not faithfully modeled.
+- Report exactly what passed, failed, was skipped, and remains unverified. Compilation alone does not prove runtime, compatibility, safety, or performance.
 
-## 3. Keep plans, progress, and handoffs current
+## 5. Integrate CI into existing workflows
+- Before adding a workflow, inspect .github/workflows, triggers, jobs, matrices, permissions, and reusable workflows.
+- When an existing workflow has the right trigger and purpose, add the check as a step, job, matrix entry, or reusable-workflow call. Do not duplicate triggers or repeat setup/build/test work in a separate workflow.
+- Add a separate workflow only for a genuinely distinct trigger, permission boundary, schedule, runtime/isolation need, or lifecycle that materially benefits from separation; document why.
+- Add deterministic regression tests and CI for reproducible defects. Use fixtures/mocks for external services/hardware; routine CI must not depend on live endpoints or destructive device operations.
+- For non-x86 targets, use an appropriate emulator, cross-toolchain, container, or correctly configured self-hosted runner. Keep hardware and long performance runs separate from fast regression gates.
+- Verify the workflow on the actual PR/branch head and inspect logs/artifacts. A workflow file or queued job is not a passing test.
 
-- For substantial or multi-step work, first read the repository's existing plan, progress/status log, decisions, and handoff. Continue the existing record instead of creating competing documents.
-- Update the plan when priorities, dependencies, scope, or sequencing change. Update progress as meaningful findings and verification arrive. At the end of each work session/turn that advances the project, update the relevant progress and handoff records.
-- A useful progress entry records the date, what changed, why, exact files/commits, commands and CI run links, observed results, unresolved questions, and what remains unverified.
-- A handoff must be independently actionable without chat history: current branch/ref and commit, worktree caveats, repository state, authoritative docs, verified facts, failed/blocked checks, artifacts/log locations, remaining risks, and ordered next steps.
-- Do not create a plan/progress/handoff document for every trivial edit. Use the existing documentation structure and keep status statements consistent across README, roadmap, issue, plan, progress, and handoff.
+## 6. Review upstream and dependencies regularly
+Applies to forks and to copied/vendored code, submodules, patches, generated code, and material dependencies.
+- At least monthly while an integration is active, and before releases/major integration work, check authoritative upstream commits, supported branches, tags/releases, changelogs, compatibility notes, security advisories, and fixes for known local issues.
+- When touching an upstream-derived component, check again; compare the exact local pin/vendor/submodule revision with the relevant upstream revision. Verify the real source repository and fork parent.
+- Record date, upstream repository and exact refs/versions inspected, relevant changes, and whether adopted/deferred/rejected with reason. Use existing dependency/plan/progress/handoff docs; add a tracker only when useful.
+- Do not blindly merge or update to latest. Preserve local adaptations and patch provenance; review diffs and API/ABI changes; adopt focused, reversible updates. Explain intentional pins and unvalidated newer versions.
+- After updates, run relevant upstream tests and this repository's integration/regression checks. Recheck licensing, attribution, and security.
+- Contribute generally useful fixes to the owning upstream project when appropriate. Record issues/PRs/commits and local backports; avoid unexplained private divergence.
 
-## 4. Verify the actual target, not just the host build
+## 7. Provenance, safety, terminal and Git discipline
+- Retain provenance for technical claims: source/path/commit, datasheet revision/page, firmware/model hash, tool version, setup, reproducible command, units, and uncertainty.
+- Separate raw observations from interpretation. Preserve negative results and contradictions; resolve or label them unresolved.
+- Do not commit credentials, private keys, proprietary firmware/BIOS, copyrighted ROMs/assets, private device data, or excluded generated files. Prefer synthetic fixtures and documented local inputs.
+- Default physical/destructive operations to read-only/simulation. Require explicit authorization for flashing, writes, calibration, high-current or irreversible actions; record target, operation, safe state, and recovery path.
+- Prefer short sequential terminal commands with visible output. Avoid opaque multi-step shell chains; do not use `set -e`, `exec`, or `exit` to conceal/bundle failures. Verify command paths, capitalization, options, branch names, and tool versions. Never force-push shared history.
+- Review the final diff, status, generated files, and test results before reporting.
 
-- Identify the intended architecture, OS, toolchain, SDK/framework, board/device revision, runtime, and configuration before choosing verification. Run the narrowest relevant test first, then the broader build/integration checks affected by the change.
-- Inspect test output and exit status, not just whether a command or CI job was started. Run applicable formatting, lint, static analysis, sanitizers, unit tests, integration tests, packaging checks, generated-file checks, and diff/whitespace checks.
-- Use the most accurate and performant emulator available for the target when the required hardware/peripherals are modeled. Fidelity takes priority over raw speed. Prefer tests that run the real target firmware/software image over host-only approximations when that is supported.
-- For ESP32 firmware, use qemu_esp32 for ESP32-S3 and ESP32-C5 paths when its SoC, board, and peripherals cover the test. Preserve chip-specific differences; do not assume a model for one ESP32 family member proves another. Add/run device-model tests as well as real-firmware integration checks where appropriate.
-- For Game Boy Advance software, use mGBA or another validated GBA emulator for gameplay/reference behavior. For other non-native targets, select an emulator that models that actual architecture and peripherals; do not use an unrelated emulator merely because it is available.
-- A host build, x86-64 CI run, mock, simulator, emulator, static analysis result, or PCB ERC/DRC pass proves only what that method covers. Use real hardware for electrical, analog, RF, thermal, acoustic, mechanical, sensor-accuracy, or timing behavior that the emulator does not faithfully model.
-- Report exactly what passed, failed, was skipped, and remains unverified. Never turn a successful compile into a claim of runtime, compatibility, safety, or performance validation.
-
-## 5. Use CI to make repeatable verification routine
-
-- Put deterministic, repeatable checks in CI where practical. Extend existing workflows and matrices before creating overlapping jobs. Keep hardware-dependent and long-running performance tests separate from fast regression gates.
-- Add a regression test and CI coverage when a defect can be reproduced reliably. Use fixtures/mocks for external services and hardware in routine CI; do not make workflows depend on live third-party endpoints or destructive device operations.
-- For targets unavailable on standard x86-64 runners, use the appropriate emulator, cross-toolchain, container, or correctly configured self-hosted runner. State the limits of that lane.
-- When changing a build matrix, toolchain, emulator, or generated artifact, verify the resulting workflow on the actual PR/branch head and inspect logs/artifacts. A workflow file existing or a job being queued is not a passing test.
-- Consider scheduled CI for recurring upstream/version checks or drift detection when the repository has meaningful external dependencies; avoid noisy jobs that do not lead to actionable updates.
-
-## 6. Review upstream and dependency changes regularly
-
-This section applies whenever the repository is a fork or contains copied/vendored code, submodules, patches, generated code, or dependencies whose behavior/API materially affects this project.
-
-- At least monthly while the integration is active, and before releases or major integration work, check the authoritative upstream project for changes: supported branches, commits, tags/releases, changelogs, security advisories, compatibility notes, and fixes for locally known issues.
-- When starting work that touches an upstream-derived component, check again rather than relying on the last monthly review. Compare the exact local pinned/vendor/submodule revision with the current relevant upstream revision. Check the project's actual parent/source repository, not a similarly named project.
-- Record the review date, upstream repository and exact refs/versions inspected, meaningful changes, and whether each was adopted, deferred, or rejected (with a reason). Keep this in the existing upstream/dependency notes, plan, progress log, or handoff; add a dedicated tracking file only when it is useful.
-- Do not blindly merge or update to latest. Preserve local adaptations and patch provenance, review diffs and API/ABI changes, keep intentional pins, and adopt changes in focused, reversible units. Explain why a newer version is not yet safe to use.
-- Run the upstream component's relevant tests plus this repository's integration/regression checks after adopting an update. Recheck license/copyright notices and security implications.
-- When a fix belongs to an upstream project, contribute a focused patch/PR there when useful and welcome. Record the upstream issue/PR/commit and local backport/adaptation. Do not leave generally useful fixes indefinitely as unexplained private divergence.
-
-## 7. Keep provenance, safety, and claims auditable
-
-- For technical claims, retain useful provenance: source repository/path and commit or release, datasheet/document revision and page/table, firmware/model hash, tool version, measurement setup, or reproducible command. Give units and uncertainty where relevant.
-- Keep raw observations separate from interpretation. Preserve negative results and contradictions; resolve them or label them unresolved rather than silently choosing the convenient result.
-- Do not commit credentials, tokens, private keys, proprietary firmware/BIOS, copyrighted ROMs/assets, personal device data, or generated artifacts that the repository's policy excludes. Use synthetic fixtures or documented local inputs when possible.
-- For physical or destructive operations, default to read-only and simulated checks. Require explicit authorization for writes, flashing, calibration, high-current tests, or other irreversible/risky actions; document the exact target, action, safe state, and recovery path.
-- Review the final diff, generated files, status, and relevant tests before describing the result. Be precise about evidence and remaining limitations.
-
-## 8. Terminal and Git workflow
-
-- Prefer short, sequential terminal commands with visible outputs and clear failure points. Avoid hiding multi-step work in long shell chains or using set -e, exec, or exit to bundle ad hoc commands.
-- Do not switch branches, merge, rebase, commit, or push unless the task and repository workflow call for it. Never force-push shared branches. Follow the repository's contribution process and preserve reviewable history.
-- When reporting commands, use paths and options that exist in this checkout; verify capitalization and branch/ref names before relying on them.
+## 8. Keep AGENTS.md current as the project evolves
+- Treat this file as a living set of operational instructions, not a one-time policy snapshot. When work reveals a durable project-specific rule, corrected path or command, new build/test entry point, changed dependency/upstream relationship, emulator limitation, hardware constraint, recurring failure, security boundary, or useful workflow preference, assess whether AGENTS.md should be updated.
+- Update the narrowest applicable AGENTS.md in the same workstream/session once the change is verified. Put subtree-specific rules in the relevant nested file; put repository-wide rules at the root. Do not duplicate a rule across files when inheritance already covers it.
+- Keep instructions evidence-based and actionable. Prefer a concise rule and a pointer to the authoritative design/procedure document over copying large explanations or volatile status into AGENTS.md.
+- Remove or revise obsolete, contradicted, overly broad, or disproven instructions when new evidence supersedes them. Check the rest of the file and relevant nested guidance for conflicts before editing.
+- Do not add one-off task notes, guesses, personal commentary, or temporary debugging steps. Record transient findings in progress/handoff docs instead.
+- Verify referenced files, commands, workflow names, branch names, and dependency versions against the current tree before recording them. At the end of substantial work, include any AGENTS.md maintenance in the diff review and handoff/progress note.
 
 ## Project-specific rules
 
@@ -75,8 +71,6 @@ This fork is a Python library and toolset for Ninebot/Xiaomi scooter communicati
 - Preserve the README's ownership restriction: use tools only with devices the operator owns or is authorized to service.
 - Record scooter model, firmware version, transport backend, and exact command for any real-device result. Treat unsupported models and unknown firmware layouts as unknown, not as compatible by inference.
 
-## Upstream and dependency maintenance
+## Upstream/dependency scope
 
-Fork parent: etransport/py9b.
-
-Apply the monthly/major-work review procedure above to every fork parent, vendored or copied component, submodule, and material external dependency used here. Record the exact upstream refs and decisions in the existing project records.
+Apply section 6 to each fork parent, copied implementation, vendor tree, submodule, patch series, and material dependency actually used here. Identify the real source and exact revision before recording it.
